@@ -42,7 +42,6 @@ jobs:
           filters: |
             android:
               - 'android/**'
-              - 'api/openapi.yaml'
               - 'scripts/test-android.ps1'
               - 'scripts/lib/**'
             core:

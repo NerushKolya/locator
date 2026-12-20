@@ -20,7 +20,7 @@ Workflows are added when the code they check exists: `ci.yml` (jobs `changes`, `
 
 | Job | Paths |
 |---|---|
-| `android` | `android/**`, `api/openapi.yaml` (client generation, if used), `scripts/test-android.ps1`, `scripts/lib/**` |
+| `android` | `android/**`, `scripts/test-android.ps1`, `scripts/lib/**` |
 | `core` | `backend/core/**`, `infra/**`, `scripts/test-backend.ps1`, `scripts/lib/**` |
 | `delivery` | `backend/delivery/**`, `infra/**`, `scripts/test-backend.ps1`, `scripts/lib/**` |
 | `contract` | `api/**`, `scripts/test-contract.ps1`, `scripts/lib/**` |
@@ -28,7 +28,7 @@ Workflows are added when the code they check exists: `ci.yml` (jobs `changes`, `
 | `workflows` | `.github/**` |
 | `secrets` | Always |
 
-`backoffice` (`backend/backoffice/**`, stage 9) and `e2e-backend` (`backend/**`, `api/**`, `infra/**`, stage 3) are added with their code; until then `ci.yml` has no such jobs.
+`backoffice` (`backend/backoffice/**`, stage 9) and `e2e-backend` (`backend/**`, `api/**`, `infra/**`, stage 3) are added with their code; until then `ci.yml` has no such jobs. The Android build does not read the contract (no client generator, [ADR-009](../architecture/adr/ADR-009-contract-first-openapi.md)), so `api/**` does not trigger `android`.
 
 ## 3. Every job calls the developer scripts
 

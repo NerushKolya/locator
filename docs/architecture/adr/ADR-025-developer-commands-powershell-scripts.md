@@ -32,4 +32,5 @@ Option 1. Scripts are written for both Windows PowerShell 5.1 and PowerShell 7, 
 
 - One entry point per action for the developer and for CI; documentation refers to scripts, not to long commands.
 - Scripts must avoid features that differ between PowerShell 5.1 and 7 (covered by running them in CI on PowerShell 7 and locally on 5.1).
+- `e2e-backend.ps1` is created with the first end-to-end scenario (stage 3).
 - Revisit if the scripts grow into a build system of their own.

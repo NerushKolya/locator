@@ -44,6 +44,7 @@ jobs:
               - 'android/**'
               - 'api/openapi.yaml'
               - 'scripts/test-android.ps1'
+              - 'scripts/lib/**'
             core:
               - 'backend/core/**'
               - 'infra/**'
@@ -57,6 +58,7 @@ jobs:
             contract:
               - 'api/**'
               - 'scripts/test-contract.ps1'
+              - 'scripts/lib/**'
             authz-matrix:
               - 'backend/core/**'
               - 'backend/delivery/**'

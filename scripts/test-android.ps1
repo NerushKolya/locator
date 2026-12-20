@@ -22,7 +22,9 @@ Import-Module (Join-Path $PSScriptRoot 'lib\Locator.psm1') -Force
 Initialize-AndroidEnvironment
 $root = Get-RepoRoot
 $androidDir = Join-Path $root 'android'
-$gradlew = Join-Path $androidDir 'gradlew.bat'
+$gradlewName = 'gradlew'
+if (Test-IsWindowsHost) { $gradlewName = 'gradlew.bat' }
+$gradlew = Join-Path $androidDir $gradlewName
 
 $screenshotTask = 'verifyRoborazziDebug'
 if ($RecordScreenshots) { $screenshotTask = 'recordRoborazziDebug' }

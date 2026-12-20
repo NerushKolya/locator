@@ -1271,6 +1271,7 @@ components:
         status: { type: string, enum: [ok, degraded, down] }
 
     RemoteConfig:
+      description: Public remote configuration of the app.
       type: object
       required: [version, mapStyleUrl, engine, limits, legal]
       properties:

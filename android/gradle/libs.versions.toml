@@ -1,22 +1,22 @@
 # Versions checked on 2026-11-23 against Google Maven and Maven Central (latest stable per artifact).
 [versions]
 agp = "9.5.2"
-kotlin = "2.4.21"
-ksp = "2.3.14"
-hilt = "2.60.1"
-composeBom = "2026.11.01"
+kotlin = "2.5.0"
+ksp = "2.3.16"
+hilt = "2.61"
+composeBom = "2026.12.00"
 activityCompose = "1.13.0"
 lifecycle = "2.11.1"
 hiltNavigationCompose = "1.4.0"
-coreKtx = "1.17.0"
-ktor = "3.6.1"
+coreKtx = "1.20.0"
+ktor = "3.6.3"
 serialization = "1.13.0"
 coroutines = "1.11.0"
 turbine = "1.2.1"
 robolectric = "4.18.1"
-roborazzi = "1.79.0"
+roborazzi = "1.82.0"
 junit = "4.13.2"
-maplibreCompose = "0.20.0"
+maplibreCompose = "0.21.0"
 
 [libraries]
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }

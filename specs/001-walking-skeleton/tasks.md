@@ -195,8 +195,12 @@ Work is done one group per session; each group ends with green tests and a commi
 
 **Purpose**: End-to-end confirmation and the stage Definition of Done.
 
-- [ ] T058 Run gitleaks locally (same image as CI) over the branch and confirm the scrubbing tests of `core`, `delivery` and the app are all part of the default test commands; fix any finding
+- [x] T058 Run gitleaks locally (same image as CI) over the branch and confirm the scrubbing tests of `core`, `delivery` and the app are all part of the default test commands; fix any finding
+  - [x] Finding (follow-up to T016/T029): sensitive key=value pairs inside strings were not scrubbed; fixed with tests in `core`, `delivery` and the app.
 - [ ] T059 Run quickstart §1–§9 on the development PC from a fresh clone, following only `docs/ops/dev-environment.md` and `README.md` (SC-001); add a short "Getting started" section with links to `README.md` if a step is missing; fix every gap found
+  - [x] §1–§8: verified startup, recovery, contract checks, both builds, a physical phone (API 35) and emulators (API 29 and 37). Documented the API 29 graphics setup and fixed rendering on that emulator.
+  - [x] §9: verified all eight checks on PR #1 and branch protection. The pinned path filter selected only `android` for an Android-only change locally.
+  - [ ] §9: confirm job selection on an actual Android-only pull request.
 - [ ] T060 👤 Demo (roadmap stage 1 Definition of Done): owner runs `up.ps1` and `install-phone.ps1` on both test phones and on emulators with API 29 and the latest API; "Server reachable" within 5 s (SC-003); owner judges the map of the home city at street and city level with Ukrainian labels (SC-004) and the decision is recorded in `docs/architecture/adr/ADR-018-maps-maplibre-openfreemap.md`
 - [ ] T061 Record the memory baseline per quickstart §10 (`docker stats --no-stream` for every container, no load) next to NFR-SRV-06 in `docs/quality/nfr.md` with the date (FR-018, SC-006 "under 1 GB"); set the feature status to `Done` in `specs/001-walking-skeleton/spec.md` and `specs/README.md`; mark stage 1 done in `docs/roadmap/roadmap.md`; squash-merge the pull request
 

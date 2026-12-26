@@ -42,6 +42,19 @@ if ($p -notlike "*$pt*") { [Environment]::SetEnvironmentVariable("Path", "$p;$pt
 
 4. In **Device Manager** create three virtual devices: API 29, API 30 and the latest API.
 
+For API 29, use a Google APIs x86_64 image with 4 GB of RAM. If the map is blank and Logcat says
+`Failed to choose an EGL config`, close that emulator and start it from PowerShell with OpenGL ES
+version detection enabled. Replace `Locator_API_29` with the name from `-list-avds`:
+
+```powershell
+$emulator = "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe"
+& $emulator -list-avds
+& $emulator -avd Locator_API_29 -gpu swiftshader -feature GLESDynamicVersion -no-snapshot
+```
+
+Keep that terminal open. Run the installation command in a second terminal. The API 29
+emulator should report at least `196608` (OpenGL ES 3.0) for `adb -e shell getprop ro.opengles.version`.
+
 ### 2.3. Phones
 
 1. Enable developer options: *Settings → About phone →* tap *Build number* seven times.

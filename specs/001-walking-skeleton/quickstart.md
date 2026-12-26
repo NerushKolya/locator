@@ -4,6 +4,9 @@
 
 Run on the development PC in Windows PowerShell from the repository root. Each scenario names the requirement it proves.
 
+The examples use the default HTTP port. If you change it, use the addresses printed by
+`up.ps1` throughout the checks, including the address expected on each device.
+
 ## 0. Prerequisites
 
 - PC prepared as in [development environment](../../docs/ops/dev-environment.md): Git, Android Studio with SDK and platform-tools, Docker Desktop running (WSL 2 engine, ≥ 4 GB memory).
@@ -103,7 +106,7 @@ Edge cases:
 
 - `.\scripts\down.ps1`, then refresh in the app → "Server not reachable" with the address; no crash (US-2 #3). Start the stack again.
 - Re-plug the phone after the stack started → `.\scripts\install-phone.ps1 -ReverseOnly` → "Server reachable" after refresh.
-- Turn on airplane mode with Wi-Fi off on a phone (tiles unreachable) → status line stays, the map area shows the "map unavailable" placeholder instead of a blank screen.
+- Turn on airplane mode with Wi-Fi off on a phone. The status line stays visible over USB. A cached map can still render. To verify the failure path, use an uncached, unreachable style URL in a test configuration. The map area must show the "map unavailable" placeholder instead of a blank screen. Restore connectivity and the original configuration after the check.
 
 ## 8. Both distribution variants (US-2 #5, FR-011)
 

@@ -55,6 +55,13 @@ Code folders appear as the roadmap stages build them.
 | Operations | [development environment](docs/ops/dev-environment.md) · [environment checklist](docs/ops/env-checklist.md) · [CI](docs/ops/ci.md) · [deployment](docs/ops/deployment.md) · [costs](docs/ops/costs.md) · [development workflow](docs/ops/development-workflow.md) |
 | Plan | [roadmap](docs/roadmap/roadmap.md) · [risks](docs/roadmap/risks.md) · [specs](specs/README.md) |
 
+## Getting started
+
+1. Follow the [Windows setup](docs/ops/dev-environment.md#2-install), including the repository-local Git identity. Start Docker Desktop.
+2. Copy `infra/.env.example` to `infra/.env` and fill in the empty values. If a Locator database volume already exists, reuse its passwords. Check the [ports and base URL](docs/ops/dev-environment.md#31-ports-and-infraenv).
+3. From the repository root in PowerShell, run `.\scripts\doctor.ps1`, then `.\scripts\up.ps1`. Use the address printed by the script.
+4. Connect a USB debugging phone or start an emulator and run `.\scripts\install-phone.ps1`. Follow the [quickstart](specs/001-walking-skeleton/quickstart.md) to verify the stack and app.
+
 ## Development
 
 Windows 11 PC: Android Studio natively; backend and database only in Docker. Set-up from zero: [development environment](docs/ops/dev-environment.md).

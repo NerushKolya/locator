@@ -43,6 +43,8 @@ Every requirement has an ID, a measurable target, a way to measure it and the mo
 | NFR-SRV-05 | Capacity | 100 people sharing at once on one VM with ≤ 2 GB memory used by the stack. Peak load ≈ 10 device reports per second: ≈ 2 per second from normal intervals plus active view (each viewed member reports every 10 s; e.g. 10 groups viewed at once × 8 members) | Load script against the local stack before the beta | Stage 8 |
 | NFR-SRV-06 | Memory budget | All five containers together ≤ 1.5 GB resident at beta load | `docker stats` | Stage 1 (baseline), stage 8 |
 
+Stage 1 baseline of NFR-SRV-06, 2026-12-26, no load (`docker stats --no-stream`, the three containers that exist at this stage): core 94.6 MiB, postgres 60.3 MiB, delivery 12.8 MiB, total 167.7 MiB.
+
 ## 4. Availability and recovery
 
 | ID | Requirement | Target | How measured | First verified |

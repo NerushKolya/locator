@@ -201,7 +201,8 @@ Work is done one group per session; each group ends with green tests and a commi
   - [x] §1–§8: verified startup, recovery, contract checks, both builds, a physical phone (API 35) and emulators (API 29 and 37). Documented the API 29 graphics setup and fixed rendering on that emulator.
   - [x] §9: verified all eight checks on PR #1 and branch protection. The pinned path filter selected only `android` for an Android-only change locally.
   - [x] §9: an actual Android-only pull request ran only `changes`, `secrets` and `android`; the other jobs were skipped.
-- [ ] T060 👤 Demo (roadmap stage 1 Definition of Done): owner runs `up.ps1` and `install-phone.ps1` on both test phones and on emulators with API 29 and the latest API; "Server reachable" within 5 s (SC-003); owner judges the map of the home city at street and city level with Ukrainian labels (SC-004) and the decision is recorded in `docs/architecture/adr/ADR-018-maps-maplibre-openfreemap.md`
+- [x] T060 👤 Demo (roadmap stage 1 Definition of Done): owner runs `up.ps1` and `install-phone.ps1` on both test phones and on emulators with API 29 and the latest API; "Server reachable" within 5 s (SC-003); owner judges the map of the home city at street and city level with Ukrainian labels (SC-004) and the decision is recorded in `docs/architecture/adr/ADR-018-maps-maplibre-openfreemap.md`
+  - [x] 2026-12-26: passed on one physical phone (second phone not checked) and emulators API 29 and 37; map accepted for stage 1, closer look at street level postponed (ADR-018).
 - [ ] T061 Record the memory baseline per quickstart §10 (`docker stats --no-stream` for every container, no load) next to NFR-SRV-06 in `docs/quality/nfr.md` with the date (FR-018, SC-006 "under 1 GB"); set the feature status to `Done` in `specs/001-walking-skeleton/spec.md` and `specs/README.md`; mark stage 1 done in `docs/roadmap/roadmap.md`; squash-merge the pull request
 
 ---

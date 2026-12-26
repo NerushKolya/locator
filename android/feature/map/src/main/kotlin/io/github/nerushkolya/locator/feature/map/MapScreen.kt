@@ -35,13 +35,19 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
 /** Entry point of the map destination; the real map is drawn in the map slot. */
 @Composable
-fun MapRoute(modifier: Modifier = Modifier, viewModel: MapViewModel = hiltViewModel()) {
+fun MapRoute(
+    modifier: Modifier = Modifier,
+    useTexture: Boolean = false,
+    viewModel: MapViewModel = hiltViewModel(),
+) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
     MapScreen(
         state = state,
         onRefresh = viewModel::refresh,
         modifier = modifier,
-        mapSlot = { styleUrl -> LocatorMap(styleUrl = styleUrl, onStyleFailed = viewModel::onMapStyleFailed) },
+        mapSlot = { styleUrl ->
+            LocatorMap(styleUrl = styleUrl, useTexture = useTexture, onStyleFailed = viewModel::onMapStyleFailed)
+        },
     )
 }
 

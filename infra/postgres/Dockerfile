@@ -1,6 +1,6 @@
 # Project database image (ADR-020): PostgreSQL 18 + PostGIS 3 from the PostgreSQL apt repository.
 # The base image is pinned by digest of the multi-architecture index (linux/amd64 and linux/arm64).
-FROM postgres:18-bookworm@sha256:194e55feb2597b1465dbee81cc9fd8d204566cd2eb42c8d22fd6c931a38781b1
+FROM postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0
 
 # The PostgreSQL apt repository is already configured in the base image.
 RUN apt-get update \

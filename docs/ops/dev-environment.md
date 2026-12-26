@@ -42,6 +42,19 @@ if ($p -notlike "*$pt*") { [Environment]::SetEnvironmentVariable("Path", "$p;$pt
 
 4. In **Device Manager** create three virtual devices: API 29, API 30 and the latest API.
 
+For API 29, use a Google APIs x86_64 image with 4 GB of RAM. If the map is blank and Logcat says
+`Failed to choose an EGL config`, close that emulator and start it from PowerShell with OpenGL ES
+version detection enabled. Replace `Locator_API_29` with the name from `-list-avds`:
+
+```powershell
+$emulator = "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe"
+& $emulator -list-avds
+& $emulator -avd Locator_API_29 -gpu swiftshader -feature GLESDynamicVersion -no-snapshot
+```
+
+Keep that terminal open. Run the installation command in a second terminal. The API 29
+emulator should report at least `196608` (OpenGL ES 3.0) for `adb -e shell getprop ro.opengles.version`.
+
 ### 2.3. Phones
 
 1. Enable developer options: *Settings → About phone →* tap *Build number* seven times.
@@ -80,15 +93,43 @@ Copy-Item infra\.env.example infra\.env    # then fill in local values
 .\scripts\up.ps1                            # starts the local stack and waits for /health
 ```
 
+`up.ps1` builds the images and starts the Compose project `locator`: `postgres` (PostgreSQL + PostGIS), `core-migrate` (applies pending migrations once, then exits), `core` (Symfony on FrankenPHP, the only service with an HTTP port on the host) and `delivery` (Go, no host port yet). It returns only when every service reports healthy, or fails after 180 s. `.\scripts\down.ps1` stops the stack.
+
 Open the `android/` folder in Android Studio and run the `internalDebug` variant.
 
-### 3.1. Ports
+Install on every connected phone and emulator (builds `internalDebug` for the port in `infra/.env`, installs, sets `adb reverse` for phones, starts the app), and read the app's log records:
 
-The local stack publishes one HTTP port on the host, `8080` by default (`LOCATOR_HTTP_PORT` in `infra/.env`), and the database on `15432` for desktop database tools. If a port is taken by another program, change **only** the Locator port in `infra/.env`:
+```powershell
+.\scripts\install-phone.ps1      # -Serial <id> for one device, -ReverseOnly after re-plugging a phone
+.\scripts\logcat.ps1             # JSON records of the app; -Clear empties the buffer first
+.\scripts\test-android.ps1       # unit and screenshot tests, lint, store-build check
+```
+
+The scripts set `JAVA_HOME` (Android Studio runtime) and `ANDROID_HOME` for their own process when the variables are not set.
+
+### 3.1. Ports and `infra/.env`
+
+`infra/.env` is created from `infra/.env.example` (the example lists every name; secret values are empty and are filled in locally; the real file is never committed). `up.ps1` stops before starting anything if a name is missing or empty and names it.
+
+| Name | Meaning |
+|---|---|
+| `COMPOSE_PROJECT_NAME` | Always `locator` |
+| `LOCATOR_HTTP_PORT`, `LOCATOR_DB_PORT` | Host ports of `core` and `postgres` |
+| `LOCATOR_PUBLIC_BASE_URL` | Base of the legal page links in `/v1/config` and of problem `type` URIs; its port follows `LOCATOR_HTTP_PORT` |
+| `POSTGRES_PASSWORD`, `CORE_MIGRATOR_PASSWORD`, `CORE_APP_PASSWORD`, `DELIVERY_APP_PASSWORD` | Local passwords of the database superuser and the three service roles; any non-empty values |
+| `APP_SECRET` | Symfony secret; any long random string |
+| `LOG_LEVEL` | `debug`, `info`, `warning` or `error` for `core` and `delivery` |
+| `OPERATOR_MODE` | `off` (default) or `on` |
+
+The backend tests do not use `infra/.env` or the development database: `test-backend.ps1` runs the containers of the Compose `test` profile with a throw-away `postgres-test` (data in memory) and fixed test values, so it works the same on a fresh clone and in CI.
+
+The local stack publishes one HTTP port on the host, `8080` by default (`LOCATOR_HTTP_PORT`), and the database on `15432` (`LOCATOR_DB_PORT`) for desktop database tools. Both are bound to `127.0.0.1` only. If a port is taken by another program, change **only** the Locator port in `infra/.env`; when you change the HTTP port, change the port in `LOCATOR_PUBLIC_BASE_URL` too. `up.ps1` and `doctor.ps1` check both ports first and name the owning process when one is taken (a port published by the Locator containers themselves is fine):
 
 ```powershell
 Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue
 ```
+
+`.\scripts\down.ps1` stops the stack and never removes the data volume.
 
 ### 3.2. Reaching the local backend
 
@@ -105,8 +146,8 @@ If the host port was changed, use the same number in `adb reverse` and in the ap
 | Action | Command |
 |---|---|
 | Start / stop the stack | `.\scripts\up.ps1` / `.\scripts\down.ps1` |
-| Backend tests (unit + integration + authorization matrix) | `.\scripts\test-backend.ps1` |
-| Contract checks | `.\scripts\test-contract.ps1` |
+| Backend tests (unit + integration + authorization matrix) | `.\scripts\test-backend.ps1` (`-Service core\|delivery`, `-Unit` without a database, `-AuthzMatrix`); JUnit reports in `build/test-results/backend/` |
+| Contract checks (Redocly lint + oasdiff breaking changes against the merge base with `origin/main`) | `.\scripts\test-contract.ps1` (`-Base <revision>`) |
 | Backend end-to-end | `.\scripts\e2e-backend.ps1` |
 | Android unit, screenshot tests, lint | `.\scripts\test-android.ps1` |
 | Build and install on the connected phone | `.\scripts\install-phone.ps1` |

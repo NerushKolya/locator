@@ -13,7 +13,7 @@ The mockups use Ukrainian copy (the primary UI language, US-110). This document 
 
 | | Decision |
 |---|---|
-| Working name | **Vohnyk** (Ukrainian "little light"); fallback name **Nytka**. The `applicationId` is chosen in the walking skeleton and does not have to match the name. A Google Play search for the name is still to be done by the owner before release |
+| Working name | **Loomi** (from "lumi", light; written in Latin letters in every app language). The `applicationId` is `io.github.nerushkolya.locator` (chosen in the walking skeleton, independent of the brand name). A Google Play search for the name is still to be done by the owner before release |
 | Idea | "A light in the window": your people are in place and all is well. No eye, crosshair or radar symbols (no surveillance imagery) |
 | Tone | Warm in words, exact in facts: calm and kind, but every status, age and reason is concrete ("until 18:00", "reason: power saving") |
 | Address | Formal "you" in Ukrainian (Ukrainian second-person plural) |
@@ -252,7 +252,7 @@ The SVGs are converted to Android vector drawables (Android Studio *Image Asset*
 
 ## 9. Theme code
 
-[`theme/`](theme/) holds `Color.kt`, `Theme.kt` and `Type.kt` in the structure of the Material Theme Builder Compose export, with light and dark schemes and no contrast variants. The files are moved into `core:designsystem` when the Android project is created (walking skeleton) and the package `core.designsystem.theme` is replaced with the real one. `AppTheme` does not use dynamic colour. Medium and high contrast schemes are added if the product needs them (they are not in the requirements).
+[`theme/`](theme/) holds `Color.kt`, `Theme.kt` and `Type.kt` in the structure of the Material Theme Builder Compose export, with light and dark schemes and no contrast variants. The files were copied into `android/core/designsystem/` in the walking skeleton with the package `io.github.nerushkolya.locator.core.designsystem.theme`; the copies there are the ones the app uses. `AppTheme` does not use dynamic colour. Medium and high contrast schemes are added if the product needs them (they are not in the requirements).
 
 ## 10. Mockup index
 

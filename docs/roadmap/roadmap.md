@@ -50,6 +50,8 @@ Stages 10 and 11 are independent and may swap.
 
 ### Stage 1 — Walking skeleton
 
+- **Status:** done (2026-12-26).
+
 - **Goal:** every part of the system exists, builds, runs and is tested in CI, with nothing inside yet.
 - **Stories and specs:** none directly; `001-walking-skeleton`. Map prototype answers the open point of [ADR-018](../architecture/adr/ADR-018-maps-maplibre-openfreemap.md).
 - **Depends on:** blueprint approved.

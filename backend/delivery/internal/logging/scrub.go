@@ -37,6 +37,11 @@ var sensitiveKeys = map[string]bool{
 }
 
 var (
+	assignmentKey   = regexp.MustCompile(`([\w.-]+)[ \t]*=[ \t]*`)
+	// A quoted string with escapes (an unclosed one runs to the end), or a bare word with an
+	// optional authorization scheme in front of it.
+	assignmentValue = regexp.MustCompile(`(?s)^(?:"(?:[^"\\]|\\.)*(?:"|\\?$)|'(?:[^'\\]|\\.)*(?:'|\\?$)|(?:(?i:basic|digest)[ \t]+)?[^&\s]+)`)
+
 	jwtPattern    = regexp.MustCompile(`eyJ[\w-]+\.[\w-]+\.[\w-]+`)
 	bearerPattern = regexp.MustCompile(`(?i)\bBearer\s+\S+`)
 	emailPattern  = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}`)
@@ -147,7 +152,26 @@ func scrubString(text string) string {
 	text = bearerPattern.ReplaceAllString(text, "[redacted:token]")
 	text = emailPattern.ReplaceAllString(text, "[redacted:email]")
 	text = invitePattern.ReplaceAllString(text, "${1}${2}[redacted:invite]")
-	return scrubCoords(text)
+	text = scrubCoords(text)
+	// Scan keys separately: an ordinary value can contain a URL with sensitive parameters.
+	var b strings.Builder
+	last := 0
+	for _, m := range assignmentKey.FindAllStringSubmatchIndex(text, -1) {
+		if m[0] < last || !isSensitiveKey(text[m[2]:m[3]]) {
+			continue
+		}
+		start := m[1]
+		if value := assignmentValue.FindString(text[start:]); value != "" {
+			b.WriteString(text[last:start])
+			b.WriteString(redacted)
+			last = start + len(value)
+		}
+	}
+	if last == 0 {
+		return text
+	}
+	b.WriteString(text[last:])
+	return b.String()
 }
 
 // scrubCoords replaces coordinate pairs whose numbers are both within +-180.

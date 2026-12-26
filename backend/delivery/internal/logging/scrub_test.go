@@ -44,6 +44,31 @@ func TestScrubbingVectors(t *testing.T) {
 		kept      []string
 	}{
 		{
+			name:      "embedded URL and quoted value",
+			msg:       `url=/path?device.LAT=-12.345&status=200 Password="two words"`,
+			forbidden: []string{"-12.345", "two", "words"},
+			kept:      []string{"url=/path?device.LAT=[redacted]", "status=200"},
+		},
+		{
+			name:      "auth scheme, escaped and unclosed quotes",
+			msg:       `authorization=Basic dXNlcjpwYXNz secret="first\"tail end" status=200 token="never closed`,
+			forbidden: []string{"dXNlcjpwYXNz", "first", "tail", "never", "closed"},
+			kept:      []string{"authorization=[redacted] secret=[redacted] status=200 token=[redacted]"},
+		},
+		{
+			name:      "inline password",
+			msg:       "password=secret123 status=200",
+			forbidden: []string{"secret123"},
+			kept:      []string{"password=[redacted]", "status=200"},
+		},
+		{
+			name:      "query in nested field",
+			msg:       "request",
+			attrs:     []slog.Attr{slog.Group("http", slog.String("url", "?lat=50.4501&lon=30.5234&userId=42"))},
+			forbidden: []string{"50.4501", "30.5234"},
+			kept:      []string{"lat=[redacted]", "lon=[redacted]", "userId=42"},
+		},
+		{
 			name:      "1 coordinate fields",
 			msg:       "point stored",
 			attrs:     []slog.Attr{slog.Float64("lat", 50.4501), slog.Float64("lon", 30.5234)},

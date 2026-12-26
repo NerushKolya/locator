@@ -45,7 +45,9 @@ Applied to the message and to every field value, recursively, before the record 
 | `email` | `local@domain.tld` |
 | `invite` | 8 characters of the invitation alphabet directly after `code`, `invite` or `invitation` followed by `:`, `=` or a space |
 
-Place names have no recognisable pattern; they are allowed only under the keys of layer 1 and therefore never reach the output.
+**Keys inside strings**: in a `key=value` pair (spaces around `=` allowed, URL query parameters included) whose key matches layer 1, the value is replaced by `[redacted]`. The value is a quoted string (backslash escapes allowed; an unclosed quote runs to the end of the text), or everything up to the next `&` or whitespace, including a leading `Basic` or `Digest` scheme.
+
+Place names have no recognisable pattern; they are allowed only under the keys of layer 1 (as a field or a `key=value` pair) and therefore never reach the output.
 
 ## 3. What is not scrubbed
 
@@ -66,3 +68,5 @@ Each implementation logs these inputs (message and context) and asserts on the w
 | 7 | field `invitationCode: "K7P2M9QX"` and message `invite code K7P2M9QX expired` | `K7P2M9QX` |
 | 8 | nested field `device: { location: { lat: 50.45, lon: 30.52 } }` | `50.45`, `30.52` |
 | 9 | field `userId: "0192f3e4-…"`, `status: 200` | nothing — values stay |
+| 10 | message `url=/path?device.LAT=-12.345&status=200 Password="two words"`, nested field `http: { url: "?lat=50.4501&lon=30.5234&userId=42" }` | `-12.345`, `two`, `words`, `50.4501`, `30.5234` (`status=200` and `userId=42` stay) |
+| 11 | message `authorization=Basic dXNlcjpwYXNz secret="first\"tail end" status=200 token="never closed` | `dXNlcjpwYXNz`, `first`, `tail`, `never`, `closed` (`status=200` stays) |

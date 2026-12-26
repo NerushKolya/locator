@@ -30,6 +30,13 @@ object Scrubber {
     // is upper case, so ordinary words such as "invitation accepted" stay.
     private val invite = Regex("""\b((?i:code|invite|invitation))([:=\s]\s*)[ABCDEFGHJKMNPQRSTUVXYZ2-9]{8}\b""")
     private val coords = Regex("""(^|[^\d.])(-?\d{1,3}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})""")
+    private val assignmentKey = Regex("""([\w.-]+)[ \t]*=[ \t]*""")
+
+    // A quoted string with escapes (an unclosed one runs to the end), or a bare word with an
+    // optional authorization scheme in front of it. Possessive groups keep long values off the stack.
+    private val assignmentValue = Regex(
+        """(?s)"(?:[^"\\]++|\\.)*+(?:"|\\?$)|'(?:[^'\\]++|\\.)*+(?:'|\\?$)|(?:(?i:basic|digest)[ \t]+)?[^&\s]+""",
+    )
 
     fun isSensitiveKey(key: String): Boolean {
         val last = key.substringAfterLast('.')
@@ -43,7 +50,20 @@ object Scrubber {
         result = bearer.replace(result, "[redacted:token]")
         result = email.replace(result, "[redacted:email]")
         result = invite.replace(result) { "${it.groupValues[1]}${it.groupValues[2]}[redacted:invite]" }
-        return scrubCoords(result)
+        return scrubAssignments(scrubCoords(result))
+    }
+
+    // Keys are scanned separately: an ordinary value can contain a URL with sensitive parameters.
+    private fun scrubAssignments(text: String): String {
+        val result = StringBuilder()
+        var last = 0
+        for (match in assignmentKey.findAll(text)) {
+            if (match.range.first < last || !isSensitiveKey(match.groupValues[1])) continue
+            val value = assignmentValue.matchAt(text, match.range.last + 1) ?: continue
+            result.append(text, last, value.range.first).append(REDACTED)
+            last = value.range.last + 1
+        }
+        return result.append(text, last, text.length).toString()
     }
 
     private fun scrubCoords(text: String): String = coords.replace(text) { match ->

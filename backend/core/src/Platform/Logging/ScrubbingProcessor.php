@@ -37,6 +37,10 @@ final class ScrubbingProcessor implements ProcessorInterface
     // Invitation alphabet: 8 characters without 0, 1, I, L, O, W (design system, invitation codes).
     private const INVITE_CODE = '[ABCDEFGHJKMNPQRSTUVXYZ2-9]{8}';
 
+    // Value of a "key=value" pair: a quoted string with escapes (an unclosed one runs to the end),
+    // or a bare word with an optional authorization scheme in front of it.
+    private const ASSIGNED_VALUE = '/\G(?:"(?:[^"\\\\]++|\\\\.)*+(?:"|\\\\?\z)|\x27(?:[^\x27\\\\]++|\\\\.)*+(?:\x27|\\\\?\z)|(?:(?i:basic|digest)\h+)?[^&\s]+)/s';
+
     public function __invoke(LogRecord $record): LogRecord
     {
         return $record->with(
@@ -111,12 +115,29 @@ final class ScrubbingProcessor implements ProcessorInterface
         );
 
         // coords: two decimals with at least 3 fraction digits, both within +-180
-        return (string) preg_replace_callback(
+        $text = (string) preg_replace_callback(
             '/(?<![\d.])(-?\d{1,3}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})(?!\d)/',
             static fn (array $m): string => abs((float) $m[1]) <= 180.0 && abs((float) $m[2]) <= 180.0
                 ? '[redacted:coords]'
                 : $m[0],
             $text,
         );
+
+        // Scan keys separately: an ordinary value can contain a URL with sensitive parameters.
+        preg_match_all('/(?<![\w.-])([\w.-]++)\h*=\h*/', $text, $keys, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+        $result = '';
+        $last = 0;
+        foreach ($keys as [[$prefix, $offset], [$key]]) {
+            if ($offset < $last || !$this->isSensitiveKey($key)) {
+                continue;
+            }
+            $start = $offset + strlen($prefix);
+            if (preg_match(self::ASSIGNED_VALUE, $text, $value, 0, $start)) {
+                $result .= substr($text, $last, $start - $last).self::REDACTED;
+                $last = $start + strlen($value[0]);
+            }
+        }
+
+        return $result.substr($text, $last);
     }
 }

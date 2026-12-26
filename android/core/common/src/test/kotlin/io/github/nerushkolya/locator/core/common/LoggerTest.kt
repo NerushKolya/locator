@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** The nine vectors of the log-records contract, section 4, plus the record format of section 1. */
+/** The vectors of the log-records contract, section 4, plus the record format of section 1. */
 class LoggerTest {
     private val lines = mutableListOf<Pair<LogLevel, String>>()
     private val logger = Logger(
@@ -83,6 +83,13 @@ class LoggerTest {
     }
 
     @Test
+    fun `auth scheme, escaped and unclosed quotes are redacted whole`() {
+        logger.info("""authorization=Basic dXNlcjpwYXNz secret="first\"tail end" status=200 token="never closed""")
+        assertAbsent("dXNlcjpwYXNz", "first", "tail", "never", "closed")
+        assertTrue(output().contains("authorization=[redacted] secret=[redacted] status=200 token=[redacted]"), output())
+    }
+
+    @Test
     fun `ordinary words after invitation are kept`() {
         logger.info("invitation accepted")
         assertTrue(output().contains("invitation accepted"))
@@ -92,6 +99,17 @@ class LoggerTest {
     fun `coordinates outside the valid range are kept`() {
         logger.info("build 999.1234, 888.5678")
         assertTrue(output().contains("999.1234, 888.5678"))
+    }
+
+    @Test
+    fun `vector 10 - sensitive key-value pairs inside strings are redacted`() {
+        logger.info(
+            """url=/path?device.LAT=-12.345&status=200 Password="two words" token = 'abc def'""",
+            fields = mapOf("http" to mapOf("url" to "?lat=50.4501&lon=30.5234&userId=42")),
+        )
+        assertAbsent("-12.345", "two", "words", "abc", "def", "50.4501", "30.5234")
+        listOf("url=/path?device.LAT=[redacted]", "status=200", "lat=[redacted]", "lon=[redacted]", "userId=42")
+            .forEach { assertTrue(output().contains(it), "missing '$it' in: ${output()}") }
     }
 
     @Test

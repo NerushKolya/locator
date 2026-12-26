@@ -68,6 +68,10 @@ final class ScrubbingProcessorTest extends TestCase
     /** @return iterable<string, array{string, array<string, mixed>, list<string>, list<string>}> */
     public static function vectors(): iterable
     {
+        yield 'embedded URL and quoted value' => ['url=/path?device.LAT=-12.345&status=200 Password="two words"', [], ['-12.345', 'two', 'words'], ['url=/path?device.LAT=[redacted]', 'status=200']];
+        yield 'auth scheme, escaped and unclosed quotes' => ['authorization=Basic dXNlcjpwYXNz secret="first\"tail end" status=200 token="never closed', [], ['dXNlcjpwYXNz', 'first', 'tail', 'never', 'closed'], ['authorization=[redacted] secret=[redacted] status=200 token=[redacted]']];
+        yield 'inline password' => ['password=secret123 status=200', [], ['secret123'], ['password=[redacted]', 'status=200']];
+        yield 'query in nested field' => ['request', ['http' => ['url' => '?lat=50.4501&lon=30.5234&userId=42']], ['50.4501', '30.5234'], ['lat=[redacted]', 'lon=[redacted]', 'userId=42']];
         yield '1 coordinates by key' => ['moved', ['lat' => 50.4501, 'lon' => 30.5234], ['50.4501', '30.5234'], []];
         yield '2 coordinates in message' => ['position 50.4501, 30.5234 accepted', [], ['50.4501', '30.5234'], ['[redacted:coords]']];
         yield '3 place name by key' => ['saved', ['placeName' => 'Home'], ['Home'], []];

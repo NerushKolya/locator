@@ -67,7 +67,20 @@ $gradlew = Join-Path $root 'android\gradlew.bat'
 if (-not (Test-Path -LiteralPath $gradlew)) {
     Add-Check 'WARN' '5 JDK for Gradle' 'android/ project does not exist yet'
 } else {
-    $v = (& $gradlew -p (Join-Path $root 'android') -version 2>&1 | Out-String)
+    $javaHome = $env:JAVA_HOME
+    $androidHome = $env:ANDROID_HOME
+    try {
+        # Use the same bundled JDK as test-android.ps1 without changing the caller's environment.
+        Initialize-AndroidEnvironment
+    } catch {
+        # Gradle may still find Java on PATH. Check the SDK independently in row 4.
+    }
+    try {
+        $v = (& $gradlew -p (Join-Path $root 'android') -version 2>&1 | Out-String)
+    } finally {
+        $env:JAVA_HOME = $javaHome
+        $env:ANDROID_HOME = $androidHome
+    }
     if ($v -match 'JVM:') { Add-Check 'OK' '5 JDK for Gradle' } else { Add-Check 'FAIL' '5 JDK for Gradle' 'set JAVA_HOME to the Android Studio JBR' }
 }
 
@@ -145,12 +158,12 @@ if ($running.Count -eq 0) {
 } else {
     $code = 0
     try {
-        $r = Invoke-WebRequest -Uri "http://localhost:$httpPort/health" -UseBasicParsing -TimeoutSec 5
+        $r = Invoke-WebRequest -Uri "http://127.0.0.1:$httpPort/health" -UseBasicParsing -TimeoutSec 5
         $code = [int]$r.StatusCode
     } catch {
         $code = 0
     }
-    if ($code -eq 200) { Add-Check 'OK' '11 Stack healthy' } else { Add-Check 'FAIL' '11 Stack healthy' "http://localhost:$httpPort/health did not answer 200; see: docker compose -f infra/docker-compose.yml logs" }
+    if ($code -eq 200) { Add-Check 'OK' '11 Stack healthy' } else { Add-Check 'FAIL' '11 Stack healthy' "http://127.0.0.1:$httpPort/health did not answer 200; see: docker compose -f infra/docker-compose.yml logs" }
 }
 
 # 13. Phone listed
